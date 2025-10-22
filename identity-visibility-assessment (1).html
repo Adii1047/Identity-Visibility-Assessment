@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Visibility Assessment | Permiso</title>
+    {{ standard_header_includes }}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #1a1a2e;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .assessment-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .intro-section {
+            margin-bottom: 30px;
+        }
+        
+        .intro-section h2 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+        
+        .intro-section p {
+            color: #4b5563;
+            line-height: 1.8;
+        }
+        
+        .question-section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .question-number {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #3b82f6;
+            margin-bottom: 8px;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            border-color: #3b82f6;
+            background: #f0f9ff;
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 2px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.95rem;
+            color: #374151;
+        }
+        
+        .option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 16px 50px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        
+        .submit-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .score-display {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .score-display.critical {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .score-display.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .score-display.good {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .score-number {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .score-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .score-subtitle {
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+        
+        .results-breakdown {
+            margin-bottom: 30px;
+        }
+        
+        .results-breakdown h3 {
+            color: #1e3a8a;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .gap-item {
+            padding: 20px;
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .gap-item.critical {
+            background: #fee2e2;
+            border-left-color: #ef4444;
+        }
+        
+        .gap-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .gap-title.critical {
+            color: #991b1b;
+        }
+        
+        .gap-description {
+            font-size: 0.9rem;
+            color: #78350f;
+            line-height: 1.6;
+        }
+        
+        .gap-description.critical {
+            color: #7f1d1d;
+        }
+        
+        .recommendation-box {
+            background: #eff6ff;
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #3b82f6;
+            margin-bottom: 30px;
+        }
+        
+        .recommendation-box h3 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .recommendation-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .recommendation-box li {
+            padding: 10px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #374151;
+        }
+        
+        .recommendation-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .cta-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .cta-section p {
+            margin-bottom: 20px;
+            opacity: 0.95;
+        }
+        
+        .cta-btn {
+            background: white;
+            color: #3b82f6;
+            padding: 14px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transition: width 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .score-number {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="assessment-container">
+        <div class="header">
+            <h1>Identity Visibility Assessment</h1>
+            <p>Discover your organization's identity security gaps in 3 minutes</p>
+        </div>
+        
+        <div class="content">
+            <div class="intro-section">
+                <h2>How Visible Is Your Identity Landscape?</h2>
+                <p>
+                    <strong>You can't protect what you don't know exists.</strong> Answer 10 quick questions to discover where your organization has identity visibility gaps and what risks they create.
+                </p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+            
+            <form id="assessmentForm">
+                <!-- Question 1 -->
+                <div class="question-section">
+                    <div class="question-number">Question 1 of 10</div>
+                    <div class="question-text">How are you currently tracking your identities—human, non-human, vendor, and AI—across cloud and SaaS?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q1" value="0" id="q1a">
+                            <label for="q1a">Comprehensive automated tracking across all identity types and environments</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q1" value="5" id="q1b">
+                            <label for="q1b">We track human identities well, but non-human/AI identities are incomplete</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q1" value="8" id="q1c">
+                            <label for="q1c">Manual tracking through spreadsheets or fragmented tools</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q1" value="10" id="q1d">
+                            <label for="q1d">We don't have a systematic way to track all identity types</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question-section">
+                    <div class="question-number">Question 2 of 10</div>
+                    <div class="question-text">Do you have a single source of truth for your identity inventory, or is it spread across multiple systems?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q2" value="0" id="q2a">
+                            <label for="q2a">Yes, we have a unified view across all environments</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q2" value="5" id="q2b">
+                            <label for="q2b">Partial - we have visibility in some systems but not others</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q2" value="10" id="q2c">
+                            <label for="q2c">No - identity data is fragmented across multiple disconnected systems</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question-section">
+                    <div class="question-number">Question 3 of 10</div>
+                    <div class="question-text">How confident are you today that you could identify every active service account, API key, and token in use?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q3" value="0" id="q3a">
+                            <label for="q3a">Very confident - we have complete visibility into all non-human identities</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q3" value="5" id="q3b">
+                            <label for="q3b">Somewhat confident - we know about most but likely missing some</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q3" value="8" id="q3c">
+                            <label for="q3c">Not confident - these are created ad-hoc across teams</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q3" value="10" id="q3d">
+                            <label for="q3d">Not confident at all - we have significant blind spots</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question-section">
+                    <div class="question-number">Question 4 of 10</div>
+                    <div class="question-text">Is your identity inventory real-time and continuously updated, or point-in-time snapshots?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q4" value="0" id="q4a">
+                            <label for="q4a">Real-time - always current as identities are created, modified, or removed</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q4" value="5" id="q4b">
+                            <label for="q4b">Near real-time in some systems, delayed in others</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q4" value="8" id="q4c">
+                            <label for="q4c">Point-in-time snapshots - we run periodic audits</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q4" value="10" id="q4d">
+                            <label for="q4d">Our inventory becomes outdated quickly - only accurate when we manually update it</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question-section">
+                    <div class="question-number">Question 5 of 10</div>
+                    <div class="question-text">Can you quickly answer: "Where does this identity exist across our environment?" (e.g., which clouds, SaaS apps, systems)</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q5" value="0" id="q5a">
+                            <label for="q5a">Yes instantly - we have cross-environment tracking</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q5" value="5" id="q5b">
+                            <label for="q5b">Yes, but requires checking multiple systems manually</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q5" value="8" id="q5c">
+                            <label for="q5c">It's difficult - would take significant investigation</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q5" value="10" id="q5d">
+                            <label for="q5d">We can't easily determine this</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="question-section">
+                    <div class="question-number">Question 6 of 10</div>
+                    <div class="question-text">Do you have visibility into machine identities (certificates, secrets, encryption keys) used for system-to-system authentication?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q6" value="0" id="q6a">
+                            <label for="q6a">Yes, comprehensive tracking with lifecycle management</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q6" value="5" id="q6b">
+                            <label for="q6b">Partial visibility - we track certificates but not all secrets/keys</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q6" value="8" id="q6c">
+                            <label for="q6c">Limited visibility - these are managed by individual teams</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q6" value="10" id="q6d">
+                            <label for="q6d">No centralized visibility into machine identities</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 7 -->
+                <div class="question-section">
+                    <div class="question-number">Question 7 of 10</div>
+                    <div class="question-text">Can you identify which identities are dormant, orphaned, or no longer needed?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q7" value="0" id="q7a">
+                            <label for="q7a">Yes, we have automated detection and reporting</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q7" value="5" id="q7b">
+                            <label for="q7b">We can identify some, but it requires manual effort</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q7" value="10" id="q7c">
+                            <label for="q7c">No, we discover these reactively or during audits</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="question-section">
+                    <div class="question-number">Question 8 of 10</div>
+                    <div class="question-text">Do you have visibility into AI identities (AI users—who's using AI, AI builders—who's building with it, and AI agents—which agents are active) across every environment?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q8" value="0" id="q8a">
+                            <label for="q8a">Yes, we have complete visibility into all AI identity types across all environments</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q8" value="5" id="q8b">
+                            <label for="q8b">Partial - we track some AI identities but not comprehensively</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q8" value="8" id="q8c">
+                            <label for="q8c">Limited - we're aware of AI usage but don't track identities systematically</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q8" value="10" id="q8d">
+                            <label for="q8d">No visibility into AI identities across our environment</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 9 -->
+                <div class="question-section">
+                    <div class="question-number">Question 9 of 10</div>
+                    <div class="question-text">For any given identity, can you answer: "What can it access?" and "Who manages it?"</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q9" value="0" id="q9a">
+                            <label for="q9a">Yes, we have comprehensive access and ownership visibility</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q9" value="5" id="q9b">
+                            <label for="q9b">We can determine this, but it requires checking multiple sources</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q9" value="8" id="q9c">
+                            <label for="q9c">It's difficult - permissions are scattered, ownership is unclear</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q9" value="10" id="q9d">
+                            <label for="q9d">We often can't determine access scope or ownership</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 10 -->
+                <div class="question-section">
+                    <div class="question-number">Question 10 of 10</div>
+                    <div class="question-text">How long would it take to produce a complete, accurate inventory of ALL your identities for an audit or security review?</div>
+                    <div class="options">
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q10" value="0" id="q10a">
+                            <label for="q10a">Instantly - we always have a current, comprehensive inventory</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q10" value="5" id="q10b">
+                            <label for="q10b">Hours - requires aggregating from multiple sources</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q10" value="8" id="q10c">
+                            <label for="q10c">Days - significant manual effort across teams</label>
+                        </div>
+                        <div class="option" onclick="selectOption(this)">
+                            <input type="radio" name="q10" value="10" id="q10d">
+                            <label for="q10d">Weeks or more - we've never created a complete inventory</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="submit-section">
+                    <button type="submit" class="submit-btn" id="submitBtn" disabled>Complete Assessment</button>
+                    <p style="margin-top: 15px; color: #6b7280; font-size: 0.9rem;">All questions must be answered</p>
+                </div>
+            </form>
+
+            <div class="results-section" id="resultsSection">
+                <div class="score-display" id="scoreDisplay">
+                    <div class="score-number" id="scoreNumber">0</div>
+                    <div class="score-label" id="scoreLabel">Identity Visibility Score</div>
+                    <div class="score-subtitle" id="scoreSubtitle">Out of 100 points</div>
+                </div>
+
+                <div class="results-breakdown">
+                    <h3>Your Identity Visibility Gaps</h3>
+                    <div id="gapsContainer"></div>
+                </div>
+
+                <div class="recommendation-box">
+                    <h3>How Permiso Discover Addresses Your Gaps</h3>
+                    <ul id="recommendationsList"></ul>
+                </div>
+
+                <div class="cta-section">
+                    <h3>Ready to See Your Complete Identity Landscape?</h3>
+                    <p>Permiso Discover provides the comprehensive identity visibility you need in 30 days or less.</p>
+                    <a href="#" class="cta-btn">Schedule a Discovery Demo</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let answeredQuestions = 0;
+        const totalQuestions = 10;
+
+        function selectOption(element) {
+            // Remove selected class from siblings
+            const siblings = element.parentElement.querySelectorAll('.option');
+            siblings.forEach(sib => sib.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            element.classList.add('selected');
+            
+            // Check the radio button
+            const radio = element.querySelector('input[type="radio"]');
+            radio.checked = true;
+            
+            // Update progress
+            updateProgress();
+        }
+
+        function updateProgress() {
+            answeredQuestions = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                const answered = document.querySelector(`input[name="q${i}"]:checked`);
+                if (answered) answeredQuestions++;
+            }
+            
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            // Enable submit button if all answered
+            const submitBtn = document.getElementById('submitBtn');
+            if (answeredQuestions === totalQuestions) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'See Your Results';
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.textContent = `Complete Assessment (${answeredQuestions}/${totalQuestions})`;
+            }
+        }
+
+        document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateResults();
+        });
+
+        function calculateResults() {
+            // Calculate total score
+            let totalScore = 0;
+            const gaps = [];
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                const answer = document.querySelector(`input[name="q${i}"]:checked`);
+                if (answer) {
+                    totalScore += parseInt(answer.value);
+                }
+            }
+            
+            // Identify specific gaps based on answers
+            const q1 = parseInt(document.querySelector('input[name="q1"]:checked').value);
+            const q2 = parseInt(document.querySelector('input[name="q2"]:checked').value);
+            const q3 = parseInt(document.querySelector('input[name="q3"]:checked').value);
+            const q4 = parseInt(document.querySelector('input[name="q4"]:checked').value);
+            const q5 = parseInt(document.querySelector('input[name="q5"]:checked').value);
+            const q6 = parseInt(document.querySelector('input[name="q6"]:checked').value);
+            const q7 = parseInt(document.querySelector('input[name="q7"]:checked').value);
+            const q8 = parseInt(document.querySelector('input[name="q8"]:checked').value);
+            const q9 = parseInt(document.querySelector('input[name="q9"]:checked').value);
+            const q10 = parseInt(document.querySelector('input[name="q10"]:checked').value);
+            
+            // Build gaps array based on scores
+            if (q1 >= 5) {
+                gaps.push({
+                    critical: q1 === 10,
+                    title: "Missing Complete Identity Inventory",
+                    description: "You lack real-time visibility into all identities across your environment. This creates blind spots that attackers can exploit and prevents effective security and cost management."
+                });
+            }
+            
+            if (q2 >= 5) {
+                gaps.push({
+                    critical: q2 === 10,
+                    title: "Unknown Non-Human Identity Count",
+                    description: "Without knowing how many service accounts, API keys, and machine identities you have, you can't secure or manage them effectively. These often become forgotten backdoors."
+                });
+            }
+            
+            if (q3 >= 5) {
+                gaps.push({
+                    critical: q3 === 10,
+                    title: "Dormant Account Detection Gap",
+                    description: "Dormant and orphaned accounts create security exposure and cost waste. Industry data shows 12% of accounts are typically dormant—do you know which ones?"
+                });
+            }
+            
+            if (q4 >= 5) {
+                gaps.push({
+                    critical: q4 >= 8,
+                    title: "Fragmented Identity Systems",
+                    description: "Managing multiple identity systems without unified visibility creates gaps where identities get lost, forgotten, or mismanaged across platforms."
+                });
+            }
+            
+            if (q5 >= 5) {
+                gaps.push({
+                    critical: q5 >= 8,
+                    title: "Slow Identity Query Response",
+                    description: "If you can't quickly answer 'who has access to what,' you can't respond effectively to security incidents, audit requests, or compliance requirements."
+                });
+            }
+            
+            if (q6 >= 5) {
+                gaps.push({
+                    critical: q6 === 10,
+                    title: "Over-Privileged Identities",
+                    description: "Without visibility into actual permission usage, identities accumulate excessive privileges over time, expanding your attack surface and violating least privilege principles."
+                });
+            }
+            
+            if (q7 >= 5) {
+                gaps.push({
+                    critical: q7 === 10,
+                    title: "No Audit-Ready Reporting",
+                    description: "Compliance audits require comprehensive identity documentation. Manual compilation from multiple systems is time-consuming, error-prone, and creates audit risk."
+                });
+            }
+            
+            if (q8 >= 5) {
+                gaps.push({
+                    critical: q8 >= 8,
+                    title: "Unmanaged Service Accounts",
+                    description: "Service accounts and API keys created ad-hoc often become orphaned with no owner, no lifecycle management, and persistent access—creating major security and cost exposure."
+                });
+            }
+            
+            if (q9 >= 5) {
+                gaps.push({
+                    critical: q9 === 10,
+                    title: "Incomplete Deprovisioning",
+                    description: "Departed employees often leave behind active accounts in forgotten systems. These orphaned accounts with valid credentials are prime targets for attackers."
+                });
+            }
+            
+            if (q10 >= 5) {
+                gaps.push({
+                    critical: q10 >= 8,
+                    title: "Identity-Related Cost Waste",
+                    description: "Unused licenses and orphaned cloud resources tied to forgotten identities waste money daily. Most organizations have $200K-$500K in annual identity-related waste."
+                });
+            }
+            
+            // Convert score to percentage (lower score = better)
+            const visibilityScore = 100 - totalScore;
+            
+            // Display results
+            displayResults(visibilityScore, gaps);
+        }
+
+        function displayResults(score, gaps) {
+            // Hide form, show results
+            document.getElementById('assessmentForm').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Set score
+            document.getElementById('scoreNumber').textContent = score;
+            
+            // Set score class and messaging
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const scoreLabel = document.getElementById('scoreLabel');
+            const scoreSubtitle = document.getElementById('scoreSubtitle');
+            
+            if (score >= 70) {
+                scoreDisplay.className = 'score-display good';
+                scoreLabel.textContent = 'Good Identity Visibility';
+                scoreSubtitle.textContent = 'Your organization has solid identity awareness with room for optimization';
+            } else if (score >= 40) {
+                scoreDisplay.className = 'score-display warning';
+                scoreLabel.textContent = 'Moderate Identity Visibility Gaps';
+                scoreSubtitle.textContent = 'Significant blind spots exist that create security and cost exposure';
+            } else {
+                scoreDisplay.className = 'score-display critical';
+                scoreLabel.textContent = 'Critical Identity Visibility Gaps';
+                scoreSubtitle.textContent = 'Major blind spots creating substantial security and financial risk';
+            }
+            
+            // Display gaps
+            const gapsContainer = document.getElementById('gapsContainer');
+            gapsContainer.innerHTML = '';
+            
+            if (gaps.length === 0) {
+                gapsContainer.innerHTML = '<p style="color: #10b981; font-weight: 600;">Great job! You have strong identity visibility practices in place.</p>';
+            } else {
+                gaps.forEach(gap => {
+                    const gapDiv = document.createElement('div');
+                    gapDiv.className = gap.critical ? 'gap-item critical' : 'gap-item';
+                    gapDiv.innerHTML = `
+                        <div class="gap-title ${gap.critical ? 'critical' : ''}">
+                            ${gap.critical ? '🔴' : '⚠️'} ${gap.title}
+                        </div>
+                        <div class="gap-description ${gap.critical ? 'critical' : ''}">
+                            ${gap.description}
+                        </div>
+                    `;
+                    gapsContainer.appendChild(gapDiv);
+                });
+            }
+            
+            // Build recommendations
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = `
+                <li>Complete, real-time inventory of ALL identities (human, non-human, AI) across your entire environment</li>
+                <li>50+ native integrations covering AWS, Azure, GCP, SaaS apps, IdPs, and on-premises systems</li>
+                <li>Continuous discovery automatically tracking new, changed, and removed identities</li>
+                <li>Instant identification of dormant, orphaned, and over-privileged accounts</li>
+                <li>Audit-ready reporting for compliance requirements (HIPAA, SOX, PCI DSS, GDPR)</li>
+                <li>Cross-platform visibility in a single pane of glass—no more checking multiple systems</li>
+                <li>Cost optimization insights showing license waste and orphaned cloud resources</li>
+                <li>Fixed $50,000 pricing with no per-seat or per-identity fees—unlimited visibility</li>
+            `;
+            
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+    {{ standard_footer_includes }}
+</body>
+</html>
